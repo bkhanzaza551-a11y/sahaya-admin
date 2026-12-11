@@ -32,6 +32,8 @@ const formatValue = (value) => {
 const getOwnerName = (owner) =>
   `${owner?.first_name || ""} ${owner?.last_name || ""}`.trim() || owner?.name || "House Owner";
 
+const formatOwnerId = (id) => `OWN-${String(id || 0).padStart(5, "0")}`;
+
 const getAddress = (owner) => {
   const primaryAddress = owner?.addresses?.find(a => a.address_type === 'present') || owner?.addresses?.[0] || {};
   return {
@@ -90,10 +92,12 @@ const HouseOwners = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [pagination, setPagination] = useState({ current_page: 1, last_page: 1, total: 0 });
 
-  const fetchOwners = async (page = 1) => {
+  const fetchOwners = async (page = 1, search = searchTerm) => {
     try {
       setLoading(true);
-      const res = await axiosInstance.get(`/admin/houseowners?page=${page}&per_page=15`);
+      const res = await axiosInstance.get(`/admin/houseowners`, {
+        params: { page, per_page: 15, ...(search?.trim() ? { search: search.trim() } : {}) },
+      });
 
       if (res.data.success) {
         const raw = res.data.data;
@@ -116,18 +120,29 @@ const HouseOwners = () => {
   };
 
   useEffect(() => {
-    fetchOwners(1);
-  }, []);
+    const timer = setTimeout(() => {
+      fetchOwners(1, searchTerm);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
 
   useEffect(() => {
     if (!searchTerm.trim()) {
       setFilteredOwners(owners);
       return;
     }
-    const filtered = owners.filter((owner) =>
-      getOwnerName(owner).toLowerCase().includes(searchTerm.toLowerCase()) ||
-      String(owner.phone_number || "").includes(searchTerm)
-    );
+    const q = searchTerm.trim().toLowerCase();
+    const filtered = owners.filter((owner) => {
+      const ownerIdStr = formatOwnerId(owner.id).toLowerCase();
+      const city = String(getAddress(owner).city || "").toLowerCase();
+      return (
+        ownerIdStr.includes(q) ||
+        String(owner.id || "").includes(q) ||
+        getOwnerName(owner).toLowerCase().includes(q) ||
+        city.includes(q) ||
+        String(owner.phone_number || "").toLowerCase().includes(q)
+      );
+    });
     setFilteredOwners(filtered);
   }, [searchTerm, owners]);
 
@@ -220,8 +235,8 @@ const HouseOwners = () => {
         <input
           type="text"
           className="form-control"
-          style={{ maxWidth: "280px" }}
-          placeholder="Search name or phone..."
+          style={{ maxWidth: "300px" }}
+          placeholder="Search by ID, name, city or mobile..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
@@ -233,9 +248,11 @@ const HouseOwners = () => {
             <thead>
               <tr>
                 <th>Sr.</th>
+                <th>Unique ID</th>
                 <th>Profile</th>
                 <th>Name</th>
-                <th>Phone</th>
+                <th>City</th>
+                <th>Mobile Number</th>
                 <th>DOB</th>
                 <th>Status</th>
                 <th className="text-end">Actions</th>
@@ -245,16 +262,17 @@ const HouseOwners = () => {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan="7" className="text-center">Loading...</td>
+                  <td colSpan="9" className="text-center">Loading...</td>
                 </tr>
               ) : currentOwners.length === 0 ? (
                 <tr>
-                  <td colSpan="7" className="text-center">No Data Found</td>
+                  <td colSpan="9" className="text-center">No Data Found</td>
                 </tr>
               ) : (
                 currentOwners.map((owner, index) => (
                   <tr key={owner.id}>
                     <td>{(currentPage - 1) * 15 + index + 1}</td>
+                    <td><span className="badge bg-light text-dark border">{formatOwnerId(owner.id)}</span></td>
                     <td>
                       <img
                         src={owner.image || "https://img.freepik.com/free-vector/blue-circle-with-white-user_78370-4707.jpg"}
@@ -266,6 +284,7 @@ const HouseOwners = () => {
                       />
                     </td>
                     <td className="fw-bold">{getOwnerName(owner)}</td>
+                    <td>{getAddress(owner).city}</td>
                     <td>{owner.phone_number || "-"}</td>
                     <td>{owner.dob || owner.date_of_birth || "-"}</td>
                     <td>

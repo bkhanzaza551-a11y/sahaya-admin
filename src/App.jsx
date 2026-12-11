@@ -22,6 +22,7 @@ import Addrole from "./AdminPanel/Addrole";
 import AllStaff from "./AdminPanel/AllStaff";
 import Reports from "./AdminPanel/Reports";
 import Settings from "./AdminPanel/Settings";
+import PointsCredits from "./AdminPanel/PointsCredits";
 import JobApplyLimits from "./AdminPanel/JobApplyLimits";
 import SubscriptionHistory from "./AdminPanel/SubscriptionHistory";
 import ZohoCRM from "./AdminPanel/ZohoCRM";
@@ -84,6 +85,7 @@ const AppWrapper = () => {
           <Route path="blacklist" element={<ProtectedAdminRoute moduleKey="blacklist"><BlacklistManagement /></ProtectedAdminRoute>} />
           <Route path="admin-users" element={<ProtectedAdminRoute moduleKey="sub_admins"><AdminUsers /></ProtectedAdminRoute>} />
           <Route path="settings" element={<ProtectedAdminRoute moduleKey="settings"><Settings /></ProtectedAdminRoute>} />
+          <Route path="points-credits" element={<ProtectedAdminRoute moduleKey="settings"><PointsCredits /></ProtectedAdminRoute>} />
           <Route path="legal-consents" element={<ProtectedAdminRoute moduleKey="settings"><LegalConsentLogs /></ProtectedAdminRoute>} />
           <Route path="training-videos" element={<ProtectedAdminRoute moduleKey="settings"><TrainingVideoManagement /></ProtectedAdminRoute>} />
           <Route path="subscription-history" element={<ProtectedAdminRoute moduleKey="membership"><SubscriptionHistory /></ProtectedAdminRoute>} />

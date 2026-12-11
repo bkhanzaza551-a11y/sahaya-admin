@@ -17,6 +17,8 @@ const getStaffName = (staff) =>
     ? `${staff.first_name} ${staff.last_name}`
     : staff?.name || "-";
 
+const formatStaffId = (id) => `STF-${String(id || 0).padStart(5, "0")}`;
+
 const getPrimaryAddress = (staff) => {
   const address = staff?.addresses?.find((a) => a.address_type === "present") || staff?.addresses?.[0] || {};
   return {
@@ -154,11 +156,18 @@ const StaffManagement = () => {
     let result = [...staffList];
 
     if (search.trim()) {
-      result = result.filter(
-        (item) =>
-          item.name?.toLowerCase().includes(search.toLowerCase()) ||
-          item.phone_number?.includes(search)
-      );
+      const q = search.trim().toLowerCase();
+      result = result.filter((item) => {
+        const staffIdStr = formatStaffId(item.id).toLowerCase();
+        const city = String(getPrimaryAddress(item).city || "").toLowerCase();
+        return (
+          staffIdStr.includes(q) ||
+          String(item.id || "").includes(q) ||
+          getStaffName(item).toLowerCase().includes(q) ||
+          city.includes(q) ||
+          String(item.phone_number || "").includes(q)
+        );
+      });
     }
 
     if (statusFilter) {
@@ -190,7 +199,7 @@ const StaffManagement = () => {
           <div className="col-md-4">
             <input
               type="text"
-              placeholder="Search by name or phone..."
+              placeholder="Search by ID, name, city or mobile..."
               className="form-control"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -218,11 +227,13 @@ const StaffManagement = () => {
             <thead className="table-light">
               <tr>
                 <th>Sr.</th>
+                <th>Unique ID</th>
                 <th>Photo</th>
                 <th>Name</th>
+                <th>City</th>
                 <th>Email</th>
                 <th>Aadhar Number</th>
-                <th>Phone</th>
+                <th>Mobile Number</th>
                 <th>DOB</th>
                 <th>Gender</th>
                 <th>Status</th>
@@ -233,7 +244,7 @@ const StaffManagement = () => {
             <tbody>
               {filteredStaff.length === 0 ? (
                 <tr>
-                  <td colSpan="10" className="text-center py-4 text-muted">
+                  <td colSpan="12" className="text-center py-4 text-muted">
                     No Staff Found
                   </td>
                 </tr>
@@ -241,6 +252,7 @@ const StaffManagement = () => {
                 filteredStaff.map((staff, index) => (
                   <tr key={staff.id}>
                     <td>{index + 1}</td>
+                    <td><span className="badge bg-light text-dark border">{formatStaffId(staff.id)}</span></td>
                     <td>
                       <img
                         src={staff.image || "https://ui-avatars.com/api/?name=Staff&background=random"}
@@ -257,9 +269,8 @@ const StaffManagement = () => {
 
                     <td>
                       <strong>{getStaffName(staff)}</strong>
-                      <br />
-                      <small className="text-muted">ID: {staff.id}</small>
                     </td>
+                    <td>{getPrimaryAddress(staff).city}</td>
                     <td>{staff.email || "-"}</td>
                     <td>{staff.aadhar_number || "-"}</td>
 

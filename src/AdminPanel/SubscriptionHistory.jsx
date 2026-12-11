@@ -122,6 +122,15 @@ const SubscriptionHistory = () => {
     return isPaidSubscription ? Number(sub?.subscription?.price || 0) : 0;
   };
 
+  const getFormattedUserId = (sub) => {
+    const uid = sub?.user_id || sub?.user?.id;
+    if (!uid) return "-";
+    const role = String(sub?.role || sub?.user?.user_role_id || "");
+    if (role === "3") return `OWN-${String(uid).padStart(5, "0")}`;
+    if (role === "2") return `STF-${String(uid).padStart(5, "0")}`;
+    return `USR-${String(uid).padStart(5, "0")}`;
+  };
+
   return (
     <div className="subscription-history-card mt-4">
       <h3 className="fw-bold mb-4" style={{ color: "#1a1a1a" }}>Subscription History</h3>
@@ -130,6 +139,7 @@ const SubscriptionHistory = () => {
         <table className="table premium-table align-middle">
           <thead>
             <tr>
+              <th>User ID</th>
               <th>User</th>
               <th>Plan</th>
               <th>Base</th>
@@ -145,20 +155,25 @@ const SubscriptionHistory = () => {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan="9" className="text-center py-5">
+                <td colSpan="10" className="text-center py-5">
                   <div className="spinner-border spinner-border-sm text-success me-2" role="status"></div>
                   Loading history...
                 </td>
               </tr>
             ) : subscriptions.length === 0 ? (
               <tr>
-                <td colSpan="9" className="text-center py-5">
+                <td colSpan="10" className="text-center py-5">
                   <p className="text-muted m-0">No subscription history found</p>
                 </td>
               </tr>
             ) : (
               subscriptions.map((sub) => (
                 <tr key={sub.id}>
+                  <td>
+                    <span className="badge bg-light text-dark border">
+                      {getFormattedUserId(sub)}
+                    </span>
+                  </td>
                   <td className="user-name">
                     {getUserName(sub)}
                   </td>

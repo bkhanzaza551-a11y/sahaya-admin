@@ -41,6 +41,8 @@ const getStaffName = (staff) =>
     ? `${staff.first_name} ${staff.last_name}`
     : staff?.name || "-";
 
+const formatStaffId = (id) => `STF-${String(id || 0).padStart(5, "0")}`;
+
 const getPrimaryAddress = (staff) => {
   const address = staff?.addresses?.find(a => a.address_type === 'present') || staff?.addresses?.[0] || {};
   return {
@@ -290,7 +292,7 @@ const AllStaff = () => {
         <div className="col-md-4">
           <input
             className="form-control"
-            placeholder="Search by name, phone, Aadhaar or role..."
+            placeholder="Search by ID, name, city, mobile or Aadhaar..."
             value={search}
             onChange={handleSearch}
           />
@@ -302,10 +304,12 @@ const AllStaff = () => {
           <table className="table align-middle">
             <thead className="table-light">
               <tr>
+                <th>Unique ID</th>
                 <th>Photo</th>
                 <th>Name</th>
+                <th>City</th>
                 <th>Email</th>
-                <th>Phone</th>
+                <th>Mobile Number</th>
                 <th>Aadhaar</th>
                 <th>Aadhaar Verified</th>
                 <th>Status</th>
@@ -315,15 +319,16 @@ const AllStaff = () => {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan="8" className="text-center">Loading...</td>
+                  <td colSpan="10" className="text-center">Loading...</td>
                 </tr>
               ) : staffList.length === 0 ? (
                 <tr>
-                  <td colSpan="8" className="text-center">No Staff Found</td>
+                  <td colSpan="10" className="text-center">No Staff Found</td>
                 </tr>
               ) : (
                 staffList.map((staff) => (
                   <tr key={staff.id}>
+                    <td><span className="badge bg-light text-dark border">{formatStaffId(staff.id)}</span></td>
                     <td>
                       <img
                         src={staff.image || "https://ui-avatars.com/api/?name=Staff&background=random"}
@@ -335,6 +340,7 @@ const AllStaff = () => {
                       />
                     </td>
                     <td>{getStaffName(staff)}</td>
+                    <td>{getPrimaryAddress(staff).city}</td>
                     <td>{staff.email || "-"}</td>
                     <td>{getPhone(staff)}</td>
                     <td>{staff.aadhar_number || "-"}</td>

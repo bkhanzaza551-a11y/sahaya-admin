@@ -26,6 +26,7 @@ const Sidebar = ({ onLinkClick }) => {
       hasModulePermission("reports") && ["/admin/reports", "fas fa-chart-bar", "Reports"],
       // hasModulePermission("blacklist") && ["/admin/blacklist", "fas fa-user-slash", "Blacklist"],
       hasModulePermission("sub_admins") && ["/admin/admin-users", "fas fa-user-shield", "Admin Users"],
+      hasModulePermission("settings") && ["/admin/points-credits", "fas fa-coins", "Points & Credits"],
       hasModulePermission("settings") && ["/admin/settings", "fas fa-cog", "Settings"],
       hasModulePermission("settings") && ["/admin/legal-consents", "fas fa-file-signature", "Legal Consents"],
       // hasModulePermission("settings") && ["/admin/training-videos", "fas fa-play-circle", "Training Videos"],

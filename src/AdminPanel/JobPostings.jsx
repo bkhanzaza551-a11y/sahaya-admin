@@ -15,9 +15,11 @@ const JobPostings = () => {
 
   const [pagination, setPagination] = useState({ current_page: 1, last_page: 1, total: 0 });
 
-  const fetchJobs = async (page = 1) => {
+  const fetchJobs = async (page = 1, searchTerm = search) => {
     try {
-      const res = await axiosInstance.get(`/admin/jobs/list?page=${page}&per_page=15`);
+      const res = await axiosInstance.get(`/admin/jobs/list`, {
+        params: { page, per_page: 15, ...(searchTerm?.trim() ? { search: searchTerm.trim() } : {}) },
+      });
 
       if (res.data.status === "success") {
         const list = res.data.data?.data || [];
@@ -176,17 +178,29 @@ const JobPostings = () => {
   useEffect(() => {
     let data = [...jobs];
 
-    if (search) {
-      data = data.filter((job) =>
-        job.title?.toLowerCase().includes(search.toLowerCase())
-      );
+    if (search.trim()) {
+      const q = search.trim().toLowerCase();
+      data = data.filter((job) => {
+        const jobCode = (job.job_code || `JOB-${String(job.id || 0).padStart(5, "0")}`).toLowerCase();
+        return (
+          job.title?.toLowerCase().includes(q) ||
+          jobCode.includes(q) ||
+          String(job.id || "").includes(q)
+        );
+      });
     }
 
     setFilteredJobs(data);
   }, [search, jobs]);
 
   useEffect(() => {
-    fetchJobs(1);
+    const timer = setTimeout(() => {
+      fetchJobs(1, search);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  useEffect(() => {
     fetchOwners();
   }, []);
 
@@ -201,7 +215,7 @@ const JobPostings = () => {
           <div className="col-md-4">
             <input
               className="form-control"
-              placeholder="Search by job title..."
+              placeholder="Search by Job ID or title..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -212,6 +226,7 @@ const JobPostings = () => {
           <table className="table align-middle">
             <thead className="table-light">
               <tr>
+                <th>Job ID</th>
                 <th>House Owner</th>
                 <th>Job Title</th>
                 <th>Location</th>
@@ -226,6 +241,11 @@ const JobPostings = () => {
             <tbody>
               {filteredJobs.map((job) => (
                 <tr key={job.id}>
+                  <td>
+                    <span className="badge bg-light text-dark border">
+                      {job.job_code || `JOB-${String(job.id || 0).padStart(5, "0")}`}
+                    </span>
+                  </td>
                   <td>{getOwnerName(job)}</td>
                   <td className="fw-bold">{job.title}</td>
                   <td>{[job.street_address, job.city].filter(Boolean).join(", ")}</td>

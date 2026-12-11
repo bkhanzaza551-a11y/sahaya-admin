@@ -18,7 +18,7 @@ const Membership = () => {
     price: "",
     validity: "",
     type: "",
-    role_id: "2",
+    role_id: "3",
     job_limit: "",
     staff_limit: "",
     subscription_limit: "",
@@ -58,7 +58,7 @@ const Membership = () => {
         type: plan.type
           ? plan.type.charAt(0).toUpperCase() + plan.type.slice(1)
           : "",
-        role_id: plan.role_id ? String(plan.role_id) : "2",
+        role_id: plan.role_id ? String(plan.role_id) : "3",
         job_limit: plan.job_limit ?? "",
         staff_limit: plan.staff_limit ?? "",
         subscription_limit: plan.subscription_limit ?? "",
@@ -203,9 +203,12 @@ const Membership = () => {
           </div>
         )}
 
-        {/* LIST */}
-        <div className="plan-grid">
-          {plans.map((p) => (
+        {/* SEPARATED PLANS: HOUSE OWNER & STAFF */}
+        {(() => {
+          const houseOwnerPlans = plans.filter((p) => String(p.role_id) === "3");
+          const staffPlans = plans.filter((p) => String(p.role_id) !== "3");
+
+          const renderPlanCard = (p) => (
             <div className="plan-card" key={p.id}>
               <span className="plan-badge">{p.type}</span>
               <h2 className="plan-name">{p.subscription_name}</h2>
@@ -274,8 +277,32 @@ const Membership = () => {
                 </button>
               </div>
             </div>
-          ))}
-        </div>
+          );
+
+          return (
+            <>
+              <div className="mb-4">
+                <h4 className="fw-bold mb-3">House Owner Plans</h4>
+                <div className="plan-grid">
+                  {houseOwnerPlans.length > 0 ? (
+                    houseOwnerPlans.map(renderPlanCard)
+                  ) : (
+                    <p className="text-muted">No House Owner plans found.</p>
+                  )}
+                </div>
+              </div>
+
+              {staffPlans.length > 0 && (
+                <div className="mt-5 mb-4">
+                  <h4 className="fw-bold mb-3">Staff Plans</h4>
+                  <div className="plan-grid">
+                    {staffPlans.map(renderPlanCard)}
+                  </div>
+                </div>
+              )}
+            </>
+          );
+        })()}
 
         {/* SUBSCRIPTION HISTORY */}
         <div className="mt-5">
@@ -308,13 +335,15 @@ const Membership = () => {
                     <select
                       className="form-select premium-input"
                       value={formData.role_id}
+                      disabled={Boolean(selectedPlan && String(selectedPlan.role_id) !== "3")}
                       onChange={(e) =>
                         setFormData({ ...formData, role_id: e.target.value })
                       }
                     >
-                      <option value="">Select Role</option>
                       <option value="3">House Owner</option>
-                      <option value="2">Staff</option>
+                      {selectedPlan && String(selectedPlan.role_id) !== "3" && (
+                        <option value={String(selectedPlan.role_id)}>Staff</option>
+                      )}
                     </select>
                   </div>
                 </div>
@@ -416,7 +445,7 @@ const Membership = () => {
                     <div key={i} className="feature-input-group">
                       <input
                         className="form-control premium-input mb-0"
-                        placeholder="e.g. Priority Support"
+                        placeholder="e.g. Verified staff profiles, Direct call & WhatsApp support"
                         value={feat.feature}
                         onChange={(e) => updateFeature(i, e.target.value)}
                       />

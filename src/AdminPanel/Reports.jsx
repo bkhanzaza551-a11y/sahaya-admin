@@ -103,22 +103,95 @@ const Reports = () => {
     ],
   };
 
+  const handleDownloadReport = () => {
+    if (!reportData) return;
+
+    const escapeCsv = (val) => {
+      const str = String(val ?? "");
+      return str.includes(",") || str.includes('"') || str.includes("\n")
+        ? `"${str.replace(/"/g, '""')}"`
+        : str;
+    };
+
+    const rows = [
+      ["Sahayya Report", filter.toUpperCase()],
+      [],
+      ["Summary Metric", "Value"],
+      ["Total House Owners", reportData.house_owner_count ?? 0],
+      ["Total Staff", reportData.staff_count ?? 0],
+      ["Total Jobs", reportData.job_count ?? 0],
+      ["Membership Revenue (INR)", Number(reportData.member_subscription_revenue || 0).toFixed(2)],
+      ["Salary Paid (INR)", Number(reportData.member_salary_paid || 0).toFixed(2)],
+      ["Present Attendance", reportData.present_attendance_count ?? 0],
+      ["Overall Attendance Rate (%)", reportData.overall_attendance_rate ?? 0],
+      [],
+      ["Revenue Overview", "Amount (INR)"],
+      ...(revenuePoints.length > 0
+        ? revenuePoints.map((item) => [item.label, Number(item.revenue ?? item.amount ?? 0).toFixed(2)])
+        : [["No data", 0]]),
+      [],
+      ["Job Status", "Count"],
+      ["Open", jobStatusOverview.open || 0],
+      ["Pending", jobStatusOverview.pending || 0],
+      ["Closed", jobStatusOverview.closed || 0],
+      ["Paused", jobStatusOverview.paused || 0],
+      [],
+      ["Hiring Report", "Count"],
+      ["Total Applications", hiringReport.total_applications || 0],
+      ["Conversion Rate (%)", Number(hiringReport.conversion_rate || 0).toFixed(2)],
+      ["Pending", hiringReport.pending || 0],
+      ["Reviewed", hiringReport.reviewed || 0],
+      ["Accepted", hiringReport.accepted || 0],
+      ["Rejected", hiringReport.rejected || 0],
+    ];
+
+    if (topJobPostings.length > 0) {
+      rows.push([], ["Top Job Postings", "City", "Status", "Applications"]);
+      topJobPostings.forEach((job) => {
+        rows.push([job.title, job.city || "-", job.status || "-", job.applications_count ?? 0]);
+      });
+    }
+
+    const csvContent = rows.map((r) => r.map(escapeCsv).join(",")).join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `sahayya-${filter}-report-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="container-fluid p-4">
-      <div className="d-flex justify-content-between align-items-center mb-4">
+      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <div>
           <h2 className="fw-bold mb-0">Reports</h2>
           <small className="text-muted">Revenue, hiring and job posting performance</small>
         </div>
 
-        <select
-          className="form-select w-auto"
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-        >
-          <option value="monthly">Monthly</option>
-          <option value="yearly">Yearly</option>
-        </select>
+        <div className="d-flex align-items-center gap-2">
+          <select
+            className="form-select w-auto"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+          >
+            <option value="monthly">Monthly</option>
+            <option value="yearly">Yearly</option>
+          </select>
+
+          <button
+            type="button"
+            className="btn btn-outline-primary"
+            onClick={handleDownloadReport}
+            disabled={loading || !reportData}
+          >
+            <i className="fas fa-download me-2"></i>
+            Download CSV
+          </button>
+        </div>
       </div>
 
       {loading ? (
